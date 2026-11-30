@@ -15,7 +15,7 @@
 
 ## 2. Who did what
 
-Commit prefixes are copied from `git log`. Owner and file are taken from the `Author:` line of each document.
+Commit prefixes are copied from `git log`. Owner and file are taken from the `Author:` line of each document. For 07 and 09, the Author line is human; the drafts were prepared by Claude in chat and reviewed by the human (see the writing note at the end of each document).
 
 | Stage | Owner | File | Commit prefix |
 |---|---|---|---|
@@ -34,9 +34,9 @@ Commit prefixes are copied from `git log`. Owner and file are taken from the `Au
 | 05 Analysis execution (stopped twice, see section 4) | AI (analyst) | `workflow/05_analysis.md`, `workflow/05a_scope_stop.md`, `workflow/05b_pilot_stop.md`, `pipeline/`, `outputs/q1/` | `[AI-PROJECT] netflix-engagement 05-analysis` |
 | 05 Pilot check | human (with an AI first pass) | `workflow/05_pilot_check.md` | `[PROJECT] netflix-engagement 05-pilot` |
 | 06 Validation (PASS/FAIL) | AI (validator) | `workflow/06_validation.md`, `tests/test_validation_*.py` | `[AI-PROJECT] netflix-engagement 06-validation` |
-| 07 Insights | human | `workflow/07_insights.md` | `[PROJECT] netflix-engagement 07-insights` |
+| 07 Insights | human (Claude drafted, human reviewed) | `workflow/07_insights.md` | `[PROJECT] netflix-engagement 07-insights` |
 | 08 Critique | AI (critic) | `workflow/08_critique.md` | `[AI-PROJECT] netflix-engagement 08-critique` |
-| 09 Recommendations | human | `workflow/09_recommendations.md` | `[PROJECT] netflix-engagement 09-recommendations` |
+| 09 Recommendations | human (Claude drafted, human reviewed) | `workflow/09_recommendations.md` | `[PROJECT] netflix-engagement 09-recommendations` |
 | 10 Impact forecast | skipped | none | none |
 
 Step 10 is skipped because there is no validated seasonal effect to model (`workflow/09_recommendations.md`).
@@ -48,7 +48,7 @@ Step 10 is skipped because there is no validated seasonal effect to model (`work
 - **Gate 2, analysis plan (04):** the human approved the plan with decisions on check 3, the labelling scope, the second matching stage, the permutation null, the frozen mapping table and a pilot stop with a hand check (`workflow/04_analysis_plan.md`, "Human decisions at Gate 2").
 - **Gate 2, amendment 1 (04):** after the run stopped at the scope cap (section 4), the human raised the cap, added the media type to the title key and fixed the order of the matching stages (`workflow/04_analysis_plan.md`, "Gate 2, amendment 1").
 - **Pilot check (05):** the pilot gate was an AI first pass. The human did not open the IMDb pages and accepted the AI check as the gate, "knowing it is weaker evidence than a hand check" (`workflow/05_pilot_check.md`). Match accuracy in the full labelled set therefore rests on that AI check, which is listed as a limit.
-- **Insights revised after the critique (07):** the human revised `07_insights.md` after reading the 08 critique (commit `07-insights: revise after critique`). The answers to each critique point are in `workflow/09_recommendations.md`.
+- **Insights revised after the critique (07):** `07_insights.md` was revised after the 08 critique (drafted by Claude in chat, reviewed by the human; commit `07-insights: revise after critique`). The answers to each critique point are in `workflow/09_recommendations.md`.
 
 ## 4. What the process caught
 
@@ -110,10 +110,10 @@ Listed in `workflow/09_recommendations.md` and `workflow/07_insights.md`:
 ## Decisions I made
 
 - **Company and data:** I wanted a real company and recent, company-published data. I chose Netflix's What We Watched reports (seven half-years, H1 2023 to H1 2026).
-- **Decision and question:** I chose the decision (which genres a content planner should strengthen in the H2 slate) and the question (do genre shares of viewing hours alternate by half-year). I fixed the rule before the analysis: the same alternating direction in all six transitions, by at least 2 percentage points (a threshold Claude recommended and I accepted), for genres with at least 5% average share, in three checks (all titles, without the top 10 titles, new vs carried-over titles).
+- **Decision and question:** I chose the decision (which genres a content planner should strengthen in the H2 slate) and the question (do genre shares of viewing hours alternate by half-year). I fixed the rule before the analysis: the same alternating direction in all six transitions, by at least 2 percentage points, for genres with at least 5% average share, in three checks (all titles, without the top 10 titles, new vs carried-over titles).
 - **Genre source:** I moved from TMDB to the IMDb non-commercial datasets because I did not want to create an API key. Local files pinned by checksum also made the labelling reproducible.
 - **Genre mapping:** I committed a priority-ordered mapping table (drafted by Claude, reviewed by me) before any genre share was computed.
-- **Scope:** after seeing the scope sizes (7,342 / 5,548 / 4,287 keys) and before any label or genre share existed, I raised the key cap from 3,000 to 4,500 on Claude's recommendation, so the 80% target could be used.
+- **Scope:** after seeing the scope sizes (7,342 / 5,548 / 4,287 keys) and before any label or genre share existed, I raised the key cap from 3,000 to 4,500 so the 80% target could be used.
 - **Shortcuts I chose, knowing the cost:** I accepted an AI first pass for the pilot match check, did not reproduce the key numbers myself, and skipped step 10 because there was no validated effect to model.
 
 ## What AI did
