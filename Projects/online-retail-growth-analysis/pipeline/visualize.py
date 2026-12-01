@@ -591,9 +591,12 @@ def plot_top_customers(df: pd.DataFrame) -> matplotlib.figure.Figure:
     """
     df = df.sort_values("TotalRevenue", ascending=True)
     fig, ax = plt.subplots(figsize=(11, 8))
+    # Rank labels, not customer IDs: published charts must not identify customers.
+    # Bars are drawn bottom-up in ascending order, so the top bar is "Customer #1".
+    labels = [f"Customer #{rank}" for rank in range(len(df), 0, -1)]
 
     bars = ax.barh(
-        df["CustomerID"].astype(int).astype(str),
+        labels,
         df["TotalRevenue"],
         color="#4C72B0",
     )
@@ -617,7 +620,7 @@ def plot_top_customers(df: pd.DataFrame) -> matplotlib.figure.Figure:
         fontweight="bold",
     )
     ax.set_xlabel("Total Revenue (£)")
-    ax.set_ylabel("CustomerID")
+    ax.set_ylabel("Customer (ranked)")
     ax.xaxis.set_major_formatter(mticker.FuncFormatter(lambda x, _: f"£{x:,.0f}"))
     fig.tight_layout()
     return fig
@@ -800,9 +803,11 @@ def plot_customer_segments(
         label=f"Top {top_n} by revenue",
     )
 
-    for _, row in top10.iterrows():
+    # nlargest() returns rows in descending revenue order, so the position is the rank.
+    # 순위로 표시하고 고객 ID는 쓰지 않는다 (nlargest는 매출 내림차순).
+    for rank, (_, row) in enumerate(top10.iterrows(), start=1):
         ax.annotate(
-            f"ID {int(row['CustomerID'])}",
+            f"Customer #{rank}",
             xy=(row["OrderCount"], row["TotalRevenue"]),
             xytext=(6, 4),
             textcoords="offset points",
