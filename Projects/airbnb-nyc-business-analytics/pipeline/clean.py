@@ -12,7 +12,7 @@ Each transformation includes a WHY comment explaining the business/data reason.
 Public API
 ----------
 clean(df)                 -> df_clean : adds license_status + is_active, safe for all questions
-get_eligible_listings(df) -> df       : Q3/Q4-only subset (minimum_nights < 30)
+get_eligible_listings(df) -> df       : minimum_nights < 30 subset (not called by main.py or analyze.py; Q3/Q4 SQL applies the same condition)
 drop_null_revenue(df)     -> df       : revenue-not-null filter (Q1 SQL does the same; Q3/Q4 SQL counts NULL as 0)
 """
 
@@ -137,6 +137,13 @@ def get_eligible_listings(df: pd.DataFrame) -> pd.DataFrame:
     30박 이상으로 설정되어 설계상 NYC Local Law 18 적용 대상이 아니다.
     전체 매물을 기준으로 라이선스 리스크를 계산하면, 법이 실제로 적용되는
     대상의 준수율을 왜곡하게 된다.
+
+    Neither `main.py` nor the analysis functions call this helper: the Q3 and
+    Q4 SQL in analyze.py apply the same condition directly. It is called from
+    `tests/test_clean.py` and `tests/test_cross_validation.py`.
+    `main.py`와 분석 함수는 이 함수를 호출하지 않는다. analyze.py의 Q3·Q4 SQL이
+    같은 조건을 직접 적용한다. 이 함수는 `tests/test_clean.py`와
+    `tests/test_cross_validation.py`에서 호출한다.
 
     Args:
         df: Cleaned listings DataFrame (output of `clean()`), or raw listings.

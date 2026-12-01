@@ -102,7 +102,7 @@ def run_pipeline(data_path: Path = DATA_PATH, outputs_dir: Path = OUTPUTS_DIR) -
     listings_clean = clean(listings_raw)
     listings_revenue_ready = drop_null_revenue(listings_clean)
     logger.info(
-        "Clean checkpoint — %d raw -> %d cleaned -> %d with usable revenue",
+        "Clean checkpoint — %d raw -> %d cleaned -> %d with non-null revenue",
         len(listings_raw),
         len(listings_clean),
         len(listings_revenue_ready),

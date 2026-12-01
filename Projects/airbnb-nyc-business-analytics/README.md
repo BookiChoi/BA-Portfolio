@@ -31,7 +31,7 @@ The topics of the four questions were set when the code started (2026-07-29): su
 
 | Attribute / 항목 | Detail / 내용 |
 |-----------------|--------------|
-| Source / 출처 | [Inside Airbnb — New York City](http://insideairbnb.com/get-the-data/) |
+| Source / 출처 | [Inside Airbnb — New York City](https://insideairbnb.com/get-the-data/) |
 | Format / 형식 | SQLite (`airbnb_nyc.sqlite`), 3 tables |
 | `listings` | 30,259 rows x 90 columns — one row per listing |
 | `calendar` | Daily availability per listing (forward-looking booking window) |
@@ -115,8 +115,8 @@ load_raw() / get_connection()   load.py       Read SQLite table / open a connect
     ↓
 clean()                         clean.py      Derive license_status + is_active
                                                license_status, is_active 파생
-get_eligible_listings()                       Q3/Q4-only subset (minimum_nights < 30)
-                                               Q3/Q4 전용 서브셋 (minimum_nights < 30)
+get_eligible_listings()                       Not called by main.py; Q3/Q4 SQL applies minimum_nights < 30 itself
+                                               main.py는 호출하지 않음; Q3/Q4는 SQL에서 minimum_nights < 30을 직접 적용
 drop_null_revenue()                           Checkpoint only: main.py logs the row count
                                                점검용: main.py가 행 수만 로그로 남김
     ↓
