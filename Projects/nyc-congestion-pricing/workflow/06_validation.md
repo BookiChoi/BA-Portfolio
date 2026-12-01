@@ -131,7 +131,7 @@ All rows below: PASS. "Method" gives the independent route. The full list of 775
 
 | Number | Analyst | Validator | Method | Tolerance | Result | Notes |
 |---|---|---|---|---|---|---|
-| Yellow share 2023 / 2024 / 2026 | 73.83 / 73.65 / 71.67% | same | DuckDB flags | 1e-9 | PASS | in-zone and denominator counts also exact |
+| Yellow share 2023 / 2024 / 2026 | 73.83 / 73.65 / 71.66% | same | DuckDB flags | 1e-9 | PASS | in-zone and denominator counts also exact |
 | HVFHV share 2023 / 2024 / 2026 | 36.43 / 34.74 / 30.48% | same | same | 1e-9 | PASS | |
 | Excluded share yellow (2023, 2024, 2026) | 1.74, 1.05, 0.68% | same | DuckDB | 1e-9 | PASS | |
 | Excluded share HVFHV | 4.07, 4.12, 4.50% | same | DuckDB | 1e-9 | PASS | |

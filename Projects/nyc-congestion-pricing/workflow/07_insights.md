@@ -55,7 +55,7 @@ The data supports separate night guidance for weekdays and weekends. It does not
 After congestion pricing, the share of trips touching the congestion zone fell by about 2 pp (yellow) and 4 pp (HVFHV) compared with 2024, more than the 2023-2024 change, but the lost share did not move to one place outside the zone. This does not show that the fee caused it.
 
 ### Evidence (numbers and where they are)
-- Share of trips with a pickup or dropoff in the 38 zones, 2024 to 2026: yellow 73.65% to 71.67% (-1.99 pp; relative -2.7%), HVFHV 34.74% to 30.48% (-4.26 pp; relative -12.3%). (05_analysis.md, section 6; 06_validation.md: PASS)
+- Share of trips with a pickup or dropoff in the 38 zones, 2024 to 2026: yellow 73.65% to 71.66% (-1.99 pp; relative -2.7%), HVFHV 34.74% to 30.48% (-4.26 pp; relative -12.3%). (05_analysis.md, section 6; 06_validation.md: PASS)
 - Margin over the 2023-2024 baseline: yellow +1.81 pp [0.74, 2.60], HVFHV +2.57 pp [1.73, 3.46]. The decision rule gives "real shift" for both.
 - Largest pickup-share gains outside the zone are small: yellow +0.21 pp (Central Harlem North), HVFHV +0.12 pp (East New York). The six neighbouring zones together lost share (yellow -0.71 pp, HVFHV -0.30 pp), while the 38 zone list lost 2.53 pp and 2.98 pp. (05_analysis.md, section 6, Supplementary; 06_validation.md: PASS)
 

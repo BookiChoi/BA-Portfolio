@@ -115,7 +115,7 @@ Zone-ID check: in all service-year-field combinations, no ID outside the lookup 
 
 | Service | 2023 | 2024 | 2026 | Delta_drift (2024-2023), pp [CI] | Delta_main (2026-2024), pp [CI] | abs(main) - abs(drift), pp [CI] | Relative change main [CI] | Holm p (main < 0) | Rule |
 |---|---|---|---|---|---|---|---|---|---|
-| Yellow | 73.83% [73.47, 74.20] | 73.65% [73.31, 74.01] | 71.67% [70.98, 72.36] | -0.18 [-0.70, 0.33] | -1.99 [-2.77, -1.23] | +1.81 [0.74, 2.60] | -2.70% [-3.76, -1.67] | 0.001 | real shift: review |
+| Yellow | 73.83% [73.47, 74.20] | 73.65% [73.31, 74.01] | 71.66% [70.97, 72.36] | -0.18 [-0.70, 0.33] | -1.99 [-2.77, -1.23] | +1.81 [0.74, 2.60] | -2.70% [-3.76, -1.67] | 0.001 | real shift: review |
 | HVFHV | 36.43% [36.07, 36.78] | 34.74% [34.37, 35.06] | 30.48% [30.07, 30.87] | -1.69 [-2.18, -1.19] | -4.26 [-4.80, -3.75] | +2.57 [1.73, 3.46] | -12.26% [-13.71, -10.86] | 0.001 | real shift: review |
 
 Hypothesis (share fell 2024 to 2026): supported for both services at alpha = 0.05 (raw one-sided p = 0.0005, the minimum for B = 2000). Both margin CIs exclude 0.
