@@ -357,10 +357,13 @@ def plot_pareto_curve(host_rank: pd.DataFrame, gini: float) -> matplotlib.figure
     n_50 = int((host_rank["cumulative_pct"] >= 50).idxmax()) + 1
     n_80 = int((host_rank["cumulative_pct"] >= 80).idxmax()) + 1
     total_hosts = len(host_rank)
+    # Position (1..N) on the x-axis, not RANK(): tied hosts (e.g. all $0 hosts) share one
+    # rank value, which squeezed the axis to fewer positions than total_hosts.
+    positions = np.arange(1, total_hosts + 1)
 
     fig, ax1 = plt.subplots(figsize=(12, 6))
     ax1.bar(
-        host_rank["revenue_rank"],
+        positions,
         host_rank["host_revenue"],
         color="#4C72B0",
         alpha=0.7,
@@ -372,7 +375,7 @@ def plot_pareto_curve(host_rank: pd.DataFrame, gini: float) -> matplotlib.figure
 
     ax2 = ax1.twinx()
     ax2.plot(
-        host_rank["revenue_rank"],
+        positions,
         host_rank["cumulative_pct"],
         color="#C44E52",
         linewidth=2.2,
@@ -435,6 +438,8 @@ def plot_top_priority_hosts(
             color="#333333",
         )
 
+    # Extra room on the right so the longest bar's "N listing(s)" label stays inside the frame.
+    ax.set_xlim(right=top["host_revenue"].max() * 1.2)
     ax.set_xlabel("At-risk Revenue ($)")
     ax.set_ylabel("Host (ranked)")
     ax.set_title(
