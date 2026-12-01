@@ -36,17 +36,29 @@ The topics of the four questions were set when the code started (2026-07-29): su
 | `listings` | 30,259 rows x 90 columns — one row per listing |
 | `calendar` | Daily availability per listing (forward-looking booking window) |
 | `reviews` | One row per review, 2009–2026 (used as a demand proxy over time) |
-| Revenue basis / 매출 기준 | Airbnb's own `estimated_revenue_l365d` (trailing 365 days) |
+| Revenue basis / 매출 기준 | The `estimated_revenue_l365d` column of the Inside Airbnb listings data (trailing 365 days) / Inside Airbnb listings 데이터의 `estimated_revenue_l365d` 컬럼(최근 365일) |
 
 **Data quality issues handled / 처리한 데이터 품질 문제:**
-- `estimated_revenue_l365d` is NULL for 28.9% of listings (8,744 of 30,259; Airbnb couldn't compute it) → excluded in Q1; counted as $0 in Q3 and Q4 (521 of 5,540 registration-eligible listings and 72 of 367 unlicensed listings have NULL revenue); Q2 does not use revenue / 매출 계산 불가 매물 28.9%(30,259개 중 8,744개)는 Q1에서는 제외, Q3·Q4에서는 $0으로 처리(등록 대상 5,540개 중 521개, 미등록 367개 중 72개가 매출 NULL), Q2는 매출을 쓰지 않음
+- `estimated_revenue_l365d` is NULL for 28.9% of listings (8,744 of 30,259; the dataset has no estimate for these listings) → excluded in Q1; counted as $0 in Q3 and Q4 (521 of 5,540 registration-eligible listings and 72 of 367 unlicensed listings have NULL revenue); Q2 does not use revenue / 매출 추정값이 없는 매물 28.9%(30,259개 중 8,744개)는 Q1에서는 제외, Q3·Q4에서는 $0으로 처리(등록 대상 5,540개 중 521개, 미등록 367개 중 72개가 매출 NULL), Q2는 매출을 쓰지 않음
 - `estimated_revenue_l365d == 0` for ~55% of the remainder → kept as a real "inactive" signal, not treated as missing / 매출 0은 결측이 아니라 "비활성" 신호로 유지
-- `calendar.date` is a **forward-looking** booking window, not a historical occupancy log → used only as a secondary signal, weakly correlated (r≈-0.11) with Airbnb's own backward-looking `estimated_occupancy_l365d` / `calendar.date`는 미래 예약 구간이라 보조 지표로만 사용
+- `calendar.date` is a **forward-looking** booking window, not a historical occupancy log → used only as a secondary signal, weakly correlated (r≈-0.11) with the backward-looking `estimated_occupancy_l365d` column of the listings data / `calendar.date`는 미래 예약 구간이라 보조 지표로만 사용
 - `license` has 3 real states (NULL / `'Exempt'` / a real registration number) → always modeled as a 3-way `license_status`, never collapsed to 2 / `license`는 3가지 실제 상태를 가지므로 항상 3단계로 다룸
 - 2020 is a genuine COVID-19 demand shock, and the most recent year is a **partial year** → both flagged in growth-rate calculations rather than silently averaged in / 2020년 코로나 충격과 최신 부분 연도는 성장률 계산에서 항상 표시
 
 > **Note:** All cleaning decisions are validated with real numbers in `notebooks/airbnb_business_eda.ipynb` (Section 8) before being implemented in `pipeline/`.
 > **참고:** 모든 전처리 결정은 `notebooks/airbnb_business_eda.ipynb`(8번 섹션)에서 실제 수치로 검증한 뒤 `pipeline/`에 구현했다.
+
+---
+
+## Data source and license / 데이터 출처와 라이선스
+
+- **Source / 출처:** [Inside Airbnb, New York City](https://insideairbnb.com/get-the-data/)
+- **Collected / 수집일:** 2026-06-14 to 2026-06-23
+- **License / 라이선스:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- **Attribution / 출처 표기:** "Source: Inside Airbnb, New York City, June 2026."
+- The raw dataset is not committed to this repository; it is kept only under `data/`. The analysis and charts are this project's own work.
+
+  원본 데이터는 이 레포에 올리지 않으며 `data/` 아래에만 둔다. 분석과 차트는 이 프로젝트의 것이다.
 
 ---
 
@@ -105,8 +117,8 @@ clean()                         clean.py      Derive license_status + is_active
                                                license_status, is_active 파생
 get_eligible_listings()                       Q3/Q4-only subset (minimum_nights < 30)
                                                Q3/Q4 전용 서브셋 (minimum_nights < 30)
-drop_null_revenue()                           Revenue-based-analysis-only filter
-                                               매출 기반 분석 전용 필터
+drop_null_revenue()                           Checkpoint only: main.py logs the row count
+                                               점검용: main.py가 행 수만 로그로 남김
     ↓
 analyze_*() / check_*()         analyze.py    SQL (JOIN/CTE/window fn) + statistical tests
                                                → DataFrame or dict
@@ -222,14 +234,14 @@ The borough driving Q1's largest revenue segment is now also the borough driving
 맨해튼(17.1%/yr, 유의함)이 브루클린(5.2%/yr, 유의하지 않음)을 앞섰다. Q1에서 가장 큰 매출
 세그먼트를 만든 자치구가 지금의 신규 수요도 주도하고 있다.
 
-**3. Regulatory risk is concentrated exactly where the revenue is / 규제 리스크는 매출이 있는 곳에 그대로 집중되어 있다**
+**3. Unlicensed listings concentrate in Manhattan, while Q1's top revenue segments also include Brooklyn / 미등록 매물은 맨해튼에 집중되지만, Q1 상위 매출 세그먼트에는 브루클린도 있다**
 Manhattan — home of Q1's #1 revenue segment — also holds 85.8% of all unlicensed at-risk listings
 (Q3; all room types, share by listing count), and the borough x license_status association is highly significant (χ² p ≈ 0), not
-random noise. The same 4-borough concentration pattern from Q1 repeats as a compliance
-liability in Q3-Q4.
+random noise. Q1's top four segments are borough x room-type combinations from just two
+boroughs, Manhattan and Brooklyn; of these, Manhattan also holds most of Q3's unlicensed listings.
 Q1 매출 1위 세그먼트가 속한 맨해튼이 Q3 미등록 리스크 매물의 85.8%(모든 룸타입, 매물 수 기준)도 보유하고 있으며, 자치구 x
-license_status 연관성은 매우 유의하다(χ² p≈0) — 우연이 아니다. Q1의 집중 패턴이 Q3~Q4에서는
-컴플라이언스 부채로 그대로 반복된다.
+license_status 연관성은 매우 유의하다(χ² p≈0) — 우연이 아니다. Q1의 상위 4개는 자치구 x 룸타입
+세그먼트이며 자치구는 맨해튼·브루클린 2곳이다. 이 중 맨해튼이 Q3 미등록 매물의 대부분도 차지한다.
 
 ---
 

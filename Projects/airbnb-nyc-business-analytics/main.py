@@ -88,12 +88,12 @@ def run_pipeline(data_path: Path = DATA_PATH, outputs_dir: Path = OUTPUTS_DIR) -
     # ------------------------------------------------------------------
     # 2. Clean / 데이터 정제
     #    listings_clean is a checkpoint only — Q1-Q4 below re-query the raw
-    #    SQLite tables directly and re-apply the same filters in SQL, so this
+    #    SQLite tables (Q1 SQL excludes NULL revenue; Q3/Q4 SQL does not), so this
     #    step's output is not passed downstream. It exists to validate that
     #    clean.py's rules run cleanly against the real data (see row counts
     #    in the log) and to keep `pipeline/clean.py` covered end-to-end.
     #    listings_clean은 검증용 체크포인트일 뿐이다 — 아래 Q1~Q4는 원본
-    #    SQLite 테이블을 직접 다시 읽고 동일한 필터를 SQL에서 다시 적용하므로,
+    #    SQLite 테이블을 직접 다시 읽으므로(Q1 SQL은 매출 NULL 제외, Q3·Q4 SQL은 제외 안 함),
     #    이 단계의 출력은 이후로 전달되지 않는다. clean.py의 규칙이 실제
     #    데이터에서 문제없이 동작하는지(로그의 행 수 변화로 확인) 검증하고,
     #    `pipeline/clean.py`가 end-to-end로 실행되도록 하기 위한 단계다.

@@ -419,9 +419,12 @@ def plot_top_priority_hosts(
         matplotlib Figure.
     """
     top = host_rank.head(top_n).sort_values("host_revenue", ascending=True)
+    # Rank labels, not host IDs: published charts must not identify hosts.
+    # Bars are drawn bottom-up in ascending order, so the top bar is "Host #1".
+    labels = [f"Host #{rank}" for rank in range(len(top), 0, -1)]
 
     fig, ax = plt.subplots(figsize=(10, 8))
-    bars = ax.barh(top["host_id"].astype(str), top["host_revenue"], color="#C44E52")
+    bars = ax.barh(labels, top["host_revenue"], color="#C44E52")
     for bar, listings_n in zip(bars, top["listing_count"]):
         ax.text(
             bar.get_width() * 1.01,
@@ -433,7 +436,7 @@ def plot_top_priority_hosts(
         )
 
     ax.set_xlabel("At-risk Revenue ($)")
-    ax.set_ylabel("Host ID")
+    ax.set_ylabel("Host (ranked)")
     ax.set_title(
         f"Q4 — Top {top_n} Hosts by Unlicensed (At-risk) Revenue",
         fontsize=12,

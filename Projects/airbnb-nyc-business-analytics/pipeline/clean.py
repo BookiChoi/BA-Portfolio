@@ -70,11 +70,11 @@ def _add_is_active_flag(df: pd.DataFrame) -> pd.DataFrame:
     세그먼트 평균에 조용히 섞이는 대신, 활성 호스트의 현실적인 평균과
     정직한 활성 비율을 함께 보고할 수 있다.
 
-    Rows with NULL revenue (Airbnb could not compute it at all) are left as
-    NA rather than coerced to False, since "not computable" is not the same
-    as "inactive".
-    매출 자체가 결측(계산 불가)인 행은 False가 아니라 NA로 유지한다.
-    "계산 불가"와 "비활성"은 다른 의미이기 때문이다.
+    Rows with NULL revenue (the dataset has no estimate for these listings)
+    are left as NA rather than coerced to False, since "no estimate" is not
+    the same as "inactive".
+    매출이 결측(데이터셋에 추정값이 없음)인 행은 False가 아니라 NA로 유지한다.
+    "추정값 없음"과 "비활성"은 다른 의미이기 때문이다.
     """
     df = df.copy()
     df["is_active"] = df["estimated_revenue_l365d"].apply(
@@ -100,13 +100,14 @@ def clean(df: pd.DataFrame) -> pd.DataFrame:
         1. `license_status` 파생 (Unlicensed / Exempt / Licensed).
         2. `estimated_revenue_l365d` 기반 `is_active` 파생.
 
-    Rows with NULL revenue are intentionally retained here — dropping them is
-    analysis-specific (only needed for revenue-based questions) and is left to
-    `drop_null_revenue()` so that non-revenue analyses (e.g. license-status
-    counts) are not silently shrunk.
-    매출 결측 행은 여기서 의도적으로 유지한다. 제거는 매출 기반 분석에서만
-    필요하므로 `drop_null_revenue()`에 위임한다 — 그래야 매출과 무관한 분석
-    (예: 라이선스 상태 집계)이 불필요하게 줄어들지 않는다.
+    Rows with NULL revenue are intentionally retained here. No analysis
+    function uses `drop_null_revenue()`; in the pipeline only `main.py` calls
+    it, as a checkpoint that logs a row count. The Q1 SQL in analyze.py applies
+    the same condition itself (`estimated_revenue_l365d IS NOT NULL`).
+    매출 결측 행은 여기서 의도적으로 유지한다. `drop_null_revenue()`를 쓰는 분석
+    함수는 없으며, 파이프라인에서는 `main.py`가 행 수를 로그로 남기는 점검용으로만
+    호출한다. analyze.py의 Q1 SQL은 같은 조건
+    (`estimated_revenue_l365d IS NOT NULL`)을 SQL에서 직접 적용한다.
 
     Args:
         df: Raw listings DataFrame from `load.load_raw(path, "listings")`.
@@ -157,15 +158,15 @@ def get_eligible_listings(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def drop_null_revenue(df: pd.DataFrame) -> pd.DataFrame:
-    """Drop rows where Airbnb could not compute `estimated_revenue_l365d`.
-    Airbnb가 `estimated_revenue_l365d`를 계산하지 못한 행을 제거한다.
+    """Drop rows with no `estimated_revenue_l365d` value.
+    `estimated_revenue_l365d` 값이 없는 행을 제거한다.
 
-    WHY: 28.9% of listings have a NULL revenue value — Airbnb simply could
-    not estimate it (not the same as $0, which means "computed, and it was
-    zero"). The Q1 SQL in analyze.py excludes these rows; the Q3/Q4 SQL does
+    WHY: 28.9% of listings have a NULL revenue value — the dataset has no
+    estimate for these listings (not the same as $0, which is an estimate of
+    zero). The Q1 SQL in analyze.py excludes these rows; the Q3/Q4 SQL does
     not, it counts them as 0 with COALESCE.
-    전체 매물의 28.9%는 매출이 NULL이다 — Airbnb가 아예 계산하지 못했다는 뜻이며
-    "계산됐고 값이 0"인 것과는 다르다. analyze.py의 Q1 SQL은 이 행들을
+    전체 매물의 28.9%는 매출이 NULL이다 — 데이터셋에 이 매물들의 추정값이 없다는
+    뜻이며 "추정값이 0"인 것과는 다르다. analyze.py의 Q1 SQL은 이 행들을
     제외하지만, Q3/Q4 SQL은 제외하지 않고 COALESCE로 0 처리한다.
 
     Args:
