@@ -231,6 +231,7 @@ end-to-end로 검증한다.
 | `q3_license_risk_distribution.csv` | Full borough x license_status distribution table / 전체 분포 테이블 |
 | `q4_pareto_curve.png` | Host rank vs cumulative at-risk revenue share (Lorenz/Pareto curve) / 호스트 순위별 누적 매출 곡선 |
 | `q4_top_priority_hosts.png` / `q4_host_priority_ranking.csv` (local only, not tracked) | Top 15 hosts for compliance outreach, full ranked list / 우선 접촉 대상 호스트 |
+| `q4_host_cumulative_share.csv` | Cumulative share of at-risk revenue by host position (no host IDs) / 호스트 순위(위치)별 누적 리스크 매출 비중(호스트 ID 없음) |
 
 ---
 
