@@ -1,5 +1,5 @@
 {
-  "project": "nyc-congestion-pricing",
+  "project": "nyc-taxi-trips",
   "stage": "10_impact",
   "script": "pipeline/impact_model.py",
   "log": "outputs/impact_model.log",

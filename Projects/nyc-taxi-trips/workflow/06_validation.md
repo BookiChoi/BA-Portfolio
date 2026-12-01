@@ -1,7 +1,7 @@
 Author: ai/validator
 Overall verdict: PASS
 
-# 06 Validation: Q1-Q4 (nyc-congestion-pricing)
+# 06 Validation: Q1-Q4 (nyc-taxi-trips)
 
 Scope: every number in `05_analysis.md` was recomputed by an independent route, and the plan was checked against what was run. Result: 775 individual checks, 0 mismatches beyond tolerance. No number needed to be sent back. The items in section 5 are flags for the human, not failed numbers.
 

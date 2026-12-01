@@ -1,6 +1,6 @@
 Author: ai/critic
 
-# 08 Critique of 07_insights.md (nyc-congestion-pricing)
+# 08 Critique of 07_insights.md (nyc-taxi-trips)
 
 Inputs read: `07_insights.md`, `05_analysis.md`, `06_validation.md`. No new numbers are created; each number quoted below is tagged with its source (05 = analysis, 06 = validation, 07 = insights).
 

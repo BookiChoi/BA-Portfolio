@@ -1,6 +1,6 @@
 Author: ai/impact-modeler
 
-# 10 Impact forecast (nyc-congestion-pricing)
+# 10 Impact forecast (nyc-taxi-trips)
 
 Inputs read: `09_recommendations.md`, `05_analysis.md`, `06_validation.md`, `08_critique.md`. Code: `pipeline/impact_model.py`; output and evidence: `outputs/impact_model.log`, `outputs/impact_results.json`. Machine-readable assumptions: `workflow/10_impact_assumptions.json`. No data files were opened.
 

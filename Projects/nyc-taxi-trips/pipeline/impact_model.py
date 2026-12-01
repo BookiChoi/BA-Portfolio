@@ -1,4 +1,4 @@
-"""Impact model for the 09 recommendations (R1, R2, R3) of nyc-congestion-pricing.
+"""Impact model for the 09 recommendations (R1, R2, R3) of nyc-taxi-trips.
 
 Run (from the project folder):  python pipeline/impact_model.py
 Writes: outputs/impact_results.json; the printed output is the evidence

@@ -1,4 +1,4 @@
-# NYC taxi and ride-hail trips: where to guide drivers, and what congestion pricing changed
+# NYC Taxi Trips: pickup concentration, airport destinations, weekend nights and the congestion zone
 
 ## Summary
 
@@ -11,7 +11,7 @@
 Raw data is not in this repo (`data_manifest.json` lists source URLs, download date, row counts and checksums).
 
 1. Set up the environment from the repo root (Python 3.12, `pip install -r requirements.txt`). The neighbouring-zone step also needs `geopandas`, which is not in `requirements.txt` yet (see "Not done").
-2. Put the data in `Projects/nyc-congestion-pricing/data/`: 60 monthly Parquet files (30 yellow, 30 HVFHV), the taxi zone lookup, the MTA "Central Business District Taxi Zones" list and the taxi zones shapefile. The files are named as in the source URLs in `data_manifest.json`. Do not commit them.
+2. Put the data in `Projects/nyc-taxi-trips/data/`: 60 monthly Parquet files (30 yellow, 30 HVFHV), the taxi zone lookup, the MTA "Central Business District Taxi Zones" list and the taxi zones shapefile. The files are named as in the source URLs in `data_manifest.json`. Do not commit them.
 3. From the project folder, run: `MPLBACKEND=Agg python main.py all` (`FORCE_AGG=1` rebuilds the per-file aggregates in `outputs/cache/`).
 4. Run tests: `pytest -q` (analysis code) and `pytest -q tests/test_validation_recompute.py` (validator checks).
 
