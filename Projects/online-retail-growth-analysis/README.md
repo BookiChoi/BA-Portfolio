@@ -76,7 +76,7 @@ online-retail-growth-analysis/
 │   ├── q4_order_value_histogram.png
 │   ├── q4_order_value_boxplot.png
 │   ├── q4_large_order_impact.csv
-│   ├── q5_top_customers.png / .csv
+│   ├── q5_top_customers.png / (q5_top_customers.csv: local only, not tracked)
 │   ├── q5_customer_segments.png
 │   ├── q5_customer_revenue_hist.png
 │   └── q5_vip_seasonal.png
@@ -117,8 +117,8 @@ analyze_*()       analyze.py    One function per business question → DataFrame
 plot_*()          visualize.py  One function per chart → matplotlib Figure
                                 차트당 함수 하나 → matplotlib Figure 반환
     ↓
-main.py                         Save 13 PNGs + 5 CSVs to outputs/
-                                13개 PNG + 5개 CSV를 outputs/ 에 저장
+main.py                         Save 13 PNGs + 5 CSVs to outputs/ (4 CSVs tracked, 1 local only)
+                                13개 PNG + 5개 CSV를 outputs/ 에 저장 (CSV 4개 추적, 1개 로컬 전용)
 ```
 
 **Design principles / 설계 원칙:**
@@ -163,8 +163,8 @@ MPLBACKEND=Agg python main.py
 MPLBACKEND=Agg python main.py --data data/online_retail.xlsx --output outputs/
 ```
 
-All 13 charts and 5 summary CSVs are saved to `outputs/`.
-13개 차트와 5개 요약 CSV가 `outputs/` 에 저장된다.
+All 13 charts and 5 summary CSVs are saved to `outputs/`. 4 summary CSVs are tracked in git; `q5_top_customers.csv` has a `CustomerID` column and is local only (untracked, listed in `.gitignore`).
+13개 차트와 5개 요약 CSV가 `outputs/` 에 저장된다. 요약 CSV 4개는 git으로 추적하고, 고객 ID 열(`CustomerID`)이 있는 `q5_top_customers.csv`는 로컬 전용이다(미추적, `.gitignore`).
 
 ---
 
@@ -186,7 +186,7 @@ All 13 charts and 5 summary CSVs are saved to `outputs/`.
 | `q4_order_value_boxplot.png` | Box plot: order value spread / 주문 금액 박스플롯 |
 | `q4_large_order_impact.csv` | Revenue share from orders above £500 / £1K / £5K / £10K / 대형 주문 영향 |
 | `q5_top_customers.png` | Top 20 customers by revenue with order count / 매출 Top 20 고객 |
-| `q5_top_customers.csv` | Top 20 customers table / 상위 고객 테이블 |
+| `q5_top_customers.csv` (local only, not tracked) | Top 20 customers table, includes `CustomerID` / 상위 고객 테이블(고객 ID 열 포함) |
 | `q5_customer_segments.png` | 4-quadrant scatter: VIP / Big Spender / Loyal / Casual / 고객 4분면 산점도 |
 | `q5_customer_revenue_hist.png` | Customer revenue distribution (capped at p99) / 고객 매출 분포 히스토그램 |
 | `q5_vip_seasonal.png` | VIP vs Non-VIP monthly revenue normalised 0–100 / VIP vs 일반 계절성 비교 |
