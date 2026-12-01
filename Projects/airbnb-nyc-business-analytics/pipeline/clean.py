@@ -13,7 +13,7 @@ Public API
 ----------
 clean(df)                 -> df_clean : adds license_status + is_active, safe for all questions
 get_eligible_listings(df) -> df       : Q3/Q4-only subset (minimum_nights < 30)
-drop_null_revenue(df)     -> df       : Q1/Q3/Q4-only filter for revenue-based analysis
+drop_null_revenue(df)     -> df       : revenue-not-null filter (Q1 SQL does the same; Q3/Q4 SQL counts NULL as 0)
 """
 
 from __future__ import annotations
@@ -160,14 +160,13 @@ def drop_null_revenue(df: pd.DataFrame) -> pd.DataFrame:
     """Drop rows where Airbnb could not compute `estimated_revenue_l365d`.
     Airbnb가 `estimated_revenue_l365d`를 계산하지 못한 행을 제거한다.
 
-    WHY: 30.9% of listings have a NULL revenue value — Airbnb simply could
+    WHY: 28.9% of listings have a NULL revenue value — Airbnb simply could
     not estimate it (not the same as $0, which means "computed, and it was
-    zero"). Any revenue-based aggregate (sum, average, ranking) must exclude
-    these rows or it will silently treat "unknown" as if it doesn't exist.
-    전체 매물의 30.9%는 매출이 NULL이다 — Airbnb가 아예 계산하지 못했다는 뜻이며
-    "계산됐고 값이 0"인 것과는 다르다. 매출 기반 집계(합계, 평균, 순위)는
-    반드시 이 행들을 제외해야 하며, 그렇지 않으면 "알 수 없음"을 존재하지
-    않는 것처럼 조용히 처리하게 된다.
+    zero"). The Q1 SQL in analyze.py excludes these rows; the Q3/Q4 SQL does
+    not, it counts them as 0 with COALESCE.
+    전체 매물의 28.9%는 매출이 NULL이다 — Airbnb가 아예 계산하지 못했다는 뜻이며
+    "계산됐고 값이 0"인 것과는 다르다. analyze.py의 Q1 SQL은 이 행들을
+    제외하지만, Q3/Q4 SQL은 제외하지 않고 COALESCE로 0 처리한다.
 
     Args:
         df: Listings DataFrame (raw or cleaned).
