@@ -161,6 +161,20 @@ pip install -r ../../requirements-dev.txt   # for tests / 테스트용
 Place the raw dataset at `data/airbnb_nyc.sqlite`.
 원본 데이터를 `data/airbnb_nyc.sqlite` 위치에 넣는다.
 
+### Rebuilding the database / 데이터베이스 다시 만들기
+
+The database build script is not included in this repository. `data/airbnb_nyc.sqlite` was built from the Inside Airbnb New York City CSV files for listings, calendar and reviews; if you rebuild it, it must contain three tables named `listings`, `calendar` and `reviews`, because `pipeline/load.py` accepts only these names. The pipeline reads the default path `data/airbnb_nyc.sqlite` (override it with `--data`) and queries these columns by name:
+이 레포에는 데이터베이스를 만드는 스크립트가 없다. `data/airbnb_nyc.sqlite`는 Inside Airbnb New York City의 listings, calendar, reviews CSV로 만들었다. 다시 만들 때는 `listings`, `calendar`, `reviews` 세 테이블이 이 이름으로 있어야 한다(`pipeline/load.py`가 이 이름만 받는다). 파이프라인은 기본 경로 `data/airbnb_nyc.sqlite`를 읽고(`--data`로 변경 가능), 아래 열을 이름으로 조회한다.
+
+| Table / 테이블 | Columns queried by name / 이름으로 조회하는 열 |
+|---|---|
+| `listings` | `id`, `neighbourhood_group_cleansed`, `room_type`, `host_is_superhost`, `host_id`, `estimated_revenue_l365d`, `minimum_nights`, `license` |
+| `calendar` | `listing_id`, `available` |
+| `reviews` | `listing_id`, `date` |
+
+The SQL compares `available` and `host_is_superhost` with the text values `'t'` / `'f'`, and treats a NULL `license` as unlicensed and `'Exempt'` as exempt.
+SQL은 `available`과 `host_is_superhost`를 문자 `'t'` / `'f'`와 비교하고, `license`가 NULL이면 미등록, `'Exempt'`이면 면제로 본다.
+
 ---
 
 ## Usage / 실행
