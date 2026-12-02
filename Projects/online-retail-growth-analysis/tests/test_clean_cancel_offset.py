@@ -10,7 +10,7 @@ from __future__ import annotations
 import pandas as pd
 import pytest
 
-from pipeline.clean import _remove_cancelled_sales, clean
+from pipeline.clean import remove_cancelled_sales, clean
 
 
 def _row(invoice, code, qty, price, ts, customer=1.0, country="United Kingdom"):
@@ -38,7 +38,7 @@ def test_same_day_exact_offset_is_removed():
         _row("C1", "P1", -10, 2.0, "2011-01-05 09:30"),
         _row("S2", "P2", 3, 1.0, "2011-01-05 10:00"),
     ])
-    out = _remove_cancelled_sales(df)
+    out = remove_cancelled_sales(df)
     assert list(out["InvoiceNo"]) == ["C1", "S2"]  # sale removed, cancel row kept
 
 
@@ -47,8 +47,8 @@ def test_other_day_offset_kept_for_same_day_removed_for_any_day():
         _row("S1", "P1", 10, 2.0, "2011-01-05 09:00"),
         _row("C1", "P1", -10, 2.0, "2011-01-06 09:00"),
     ])
-    assert "S1" in set(_remove_cancelled_sales(df, scope="same_day")["InvoiceNo"])
-    assert "S1" not in set(_remove_cancelled_sales(df, scope="any_day")["InvoiceNo"])
+    assert "S1" in set(remove_cancelled_sales(df, scope="same_day")["InvoiceNo"])
+    assert "S1" not in set(remove_cancelled_sales(df, scope="any_day")["InvoiceNo"])
 
 
 @pytest.mark.parametrize("cancel_qty, cancel_price", [(-5, 2.0), (-10, 2.5)])
@@ -57,7 +57,7 @@ def test_quantity_or_price_mismatch_is_kept(cancel_qty, cancel_price):
         _row("S1", "P1", 10, 2.0, "2011-01-05 09:00"),
         _row("C1", "P1", cancel_qty, cancel_price, "2011-01-05 09:30"),
     ])
-    assert "S1" in set(_remove_cancelled_sales(df)["InvoiceNo"])
+    assert "S1" in set(remove_cancelled_sales(df)["InvoiceNo"])
 
 
 def test_missing_customer_id_is_kept():
@@ -65,7 +65,7 @@ def test_missing_customer_id_is_kept():
         _row("S1", "P1", 10, 2.0, "2011-01-05 09:00", customer=None),
         _row("C1", "P1", -10, 2.0, "2011-01-05 09:30", customer=None),
     ])
-    assert "S1" in set(_remove_cancelled_sales(df)["InvoiceNo"])
+    assert "S1" in set(remove_cancelled_sales(df)["InvoiceNo"])
 
 
 def test_cancellation_before_sale_is_not_matched():
@@ -73,7 +73,7 @@ def test_cancellation_before_sale_is_not_matched():
         _row("C1", "P1", -10, 2.0, "2011-01-05 08:00"),
         _row("S1", "P1", 10, 2.0, "2011-01-05 09:00"),
     ])
-    assert "S1" in set(_remove_cancelled_sales(df)["InvoiceNo"])
+    assert "S1" in set(remove_cancelled_sales(df)["InvoiceNo"])
 
 
 def test_a_sale_row_is_matched_only_once():
@@ -82,7 +82,7 @@ def test_a_sale_row_is_matched_only_once():
         _row("C1", "P1", -10, 2.0, "2011-01-05 09:30"),
         _row("C2", "P1", -10, 2.0, "2011-01-05 09:45"),
     ])
-    out = _remove_cancelled_sales(df)
+    out = remove_cancelled_sales(df)
     assert "S1" not in set(out["InvoiceNo"])
     assert len(out) == 2  # only one sale row existed to remove
 
@@ -93,12 +93,12 @@ def test_nearest_earlier_sale_is_chosen():
         _row("S2", "P1", 10, 2.0, "2011-01-05 09:00"),
         _row("C1", "P1", -10, 2.0, "2011-01-05 09:30"),
     ])
-    assert set(_remove_cancelled_sales(df)["InvoiceNo"]) == {"S1", "C1"}
+    assert set(remove_cancelled_sales(df)["InvoiceNo"]) == {"S1", "C1"}
 
 
 def test_unknown_scope_raises():
     with pytest.raises(ValueError):
-        _remove_cancelled_sales(_df([_row("S1", "P1", 1, 1.0, "2011-01-05")]), scope="week")
+        remove_cancelled_sales(_df([_row("S1", "P1", 1, 1.0, "2011-01-05")]), scope="week")
 
 
 def test_clean_default_and_none_option():

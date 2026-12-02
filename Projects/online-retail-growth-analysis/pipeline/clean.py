@@ -14,6 +14,8 @@ clean(df, cancel_offset)         -> df_clean  : global filters, safe for Q1–Q4
                                                 (cancel_offset: "same_day" default, "any_day", or None)
 get_customer_df(df_clean)        -> cust_df   : Q5-only subset (CustomerID required)
 remove_non_product_descriptions  -> df        : Q3-only filter
+remove_cancelled_sales(df, scope)-> df        : drop sale rows reversed exactly by a cancellation
+                                                (used inside clean(); public for the EDA notebook)
 """
 
 from __future__ import annotations
@@ -66,7 +68,7 @@ NON_PRODUCT_DESC: frozenset[str] = frozenset(
 CANCEL_OFFSET_SCOPES: tuple[str, ...] = ("same_day", "any_day")
 
 
-def _remove_cancelled_sales(df: pd.DataFrame, scope: str = "same_day") -> pd.DataFrame:
+def remove_cancelled_sales(df: pd.DataFrame, scope: str = "same_day") -> pd.DataFrame:
     """Remove sale rows that a later cancellation reverses exactly.
     이후 취소 행이 정확히 되돌린 판매 행을 제거한다.
 
@@ -147,6 +149,11 @@ def _remove_cancelled_sales(df: pd.DataFrame, scope: str = "same_day") -> pd.Dat
         float((removed["Quantity"] * removed["UnitPrice"]).sum()),
     )
     return df.drop(index=list(used_sales))
+
+
+# Kept for backward compatibility; use the public name remove_cancelled_sales().
+# 하위 호환용 별칭. 공개 이름 remove_cancelled_sales()를 쓸 것.
+_remove_cancelled_sales = remove_cancelled_sales
 
 
 def _remove_non_positive_quantity(df: pd.DataFrame) -> pd.DataFrame:
@@ -306,7 +313,7 @@ def clean(df: pd.DataFrame, cancel_offset: str | None = "same_day") -> pd.DataFr
     df = _normalize_country_names(df)
     df = _remove_non_country_rows(df)
     if cancel_offset is not None:
-        df = _remove_cancelled_sales(df, scope=cancel_offset)
+        df = remove_cancelled_sales(df, scope=cancel_offset)
     df = _remove_non_positive_quantity(df)
     df = _remove_non_positive_price(df)
     df = _remove_non_sales_invoices(df)
