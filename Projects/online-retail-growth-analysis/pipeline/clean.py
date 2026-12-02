@@ -10,7 +10,8 @@ business/data reason for the transformation.
 
 Public API
 ----------
-clean(df)                        -> df_clean  : global filters, safe for Q1–Q4
+clean(df, cancel_offset)         -> df_clean  : global filters, safe for Q1–Q4
+                                                (cancel_offset: "same_day" default, "any_day", or None)
 get_customer_df(df_clean)        -> cust_df   : Q5-only subset (CustomerID required)
 remove_non_product_descriptions  -> df        : Q3-only filter
 """
@@ -60,6 +61,92 @@ NON_PRODUCT_DESC: frozenset[str] = frozenset(
 # Individual cleaning steps (private)
 # 개별 정제 단계 (내부 함수)
 # ---------------------------------------------------------------------------
+
+
+CANCEL_OFFSET_SCOPES: tuple[str, ...] = ("same_day", "any_day")
+
+
+def _remove_cancelled_sales(df: pd.DataFrame, scope: str = "same_day") -> pd.DataFrame:
+    """Remove sale rows that a later cancellation reverses exactly.
+    이후 취소 행이 정확히 되돌린 판매 행을 제거한다.
+
+    A sale row is matched to a cancellation row (InvoiceNo starting with 'C') when
+    both have the same CustomerID and StockCode, the cancelled Quantity is the exact
+    negative of the sale Quantity, the UnitPrice is equal, and the sale happened at or
+    before the cancellation. With scope="same_day" the two must also fall on the same
+    calendar date; scope="any_day" drops that condition. Each sale row is matched at
+    most once, to the nearest earlier sale. Only the matched sale rows are removed;
+    the cancellation rows themselves are removed later by the Quantity filter.
+    판매 행과 취소 행('C' 접두사)이 같은 CustomerID·StockCode, 정확히 반대인 수량,
+    같은 단가를 가지고 판매가 취소보다 먼저(같거나 이른 시각)일 때 짝짓는다.
+    scope="same_day"는 같은 날짜만, "any_day"는 날짜 조건 없이 짝짓는다. 판매 행은
+    한 번만, 가장 가까운 이전 판매와 짝지으며, 짝지어진 판매 행만 지운다
+    (취소 행은 뒤의 Quantity 필터가 지운다).
+
+    WHY: Revenue is reported on a gross basis, so a sale that was cancelled for the
+    same amount stays in the totals. In this dataset the single largest order was
+    cancelled for the same amount on the same day, and that one order alone moved the
+    December 2011 monthly revenue, the Q4 large-order shares and the non-VIP monthly
+    peak. Removing exact same-day reversals keeps orders that never really happened
+    out of the analysis while leaving partial cancellations and guest rows (no
+    CustomerID, so they cannot be matched) untouched.
+    매출은 총매출 기준이라 같은 금액으로 취소된 판매도 합계에 남는다. 이 데이터에서는
+    가장 큰 주문 한 건이 같은 날 같은 금액으로 취소됐는데, 그 한 건이 2011년 12월
+    월매출, Q4 대형 주문 비중, 비VIP 월별 피크를 바꿨다. 같은 날 정확히 상쇄된 판매만
+    지워 실제로 성립하지 않은 주문을 분석에서 뺀다. 부분 취소와 CustomerID가 없는
+    행(짝지을 수 없음)은 그대로 둔다.
+
+    Args:
+        df: DataFrame that still contains the cancellation rows (run before the
+            Quantity filter). / 취소 행이 아직 남아 있는 DataFrame (Quantity 필터 전).
+        scope: "same_day" (default) or "any_day". / "same_day"(기본) 또는 "any_day".
+
+    Returns:
+        DataFrame without the matched sale rows. / 짝지어진 판매 행이 제거된 DataFrame.
+    """
+    if scope not in CANCEL_OFFSET_SCOPES:
+        raise ValueError(f"scope must be one of {CANCEL_OFFSET_SCOPES}, got {scope!r}")
+
+    is_cancel = df["InvoiceNo"].astype(str).str.startswith("C")
+    known = df["CustomerID"].notna()
+    keys = ["CustomerID", "StockCode", "Quantity", "UnitPrice"]
+    cancels = df.loc[is_cancel & known, keys + ["InvoiceDate"]].copy()
+    sales = df.loc[~is_cancel & known & (df["Quantity"] > 0), keys + ["InvoiceDate"]].copy()
+    if cancels.empty or sales.empty:
+        logger.info("remove_cancelled_sales(%s): removed 0 rows", scope)
+        return df
+
+    cancels["Quantity"] = -cancels["Quantity"]
+    cancels["_cancel_row"] = cancels.index
+    sales["_sale_row"] = sales.index
+    cand = cancels.merge(sales, on=keys, suffixes=("_cancel", "_sale"))
+    cand = cand[cand["InvoiceDate_sale"] <= cand["InvoiceDate_cancel"]]
+    if scope == "same_day":
+        cand = cand[cand["InvoiceDate_sale"].dt.normalize() == cand["InvoiceDate_cancel"].dt.normalize()]
+    # Earliest cancellation first; for each one, the nearest earlier sale first.
+    # 이른 취소부터, 각 취소에 대해 가장 가까운 이전 판매부터 짝짓는다.
+    cand = cand.sort_values(
+        ["InvoiceDate_cancel", "_cancel_row", "InvoiceDate_sale", "_sale_row"],
+        ascending=[True, True, False, True],
+    )
+
+    used_cancels: set = set()
+    used_sales: set = set()
+    for cancel_row, sale_row in zip(cand["_cancel_row"], cand["_sale_row"]):
+        if cancel_row in used_cancels or sale_row in used_sales:
+            continue
+        used_cancels.add(cancel_row)
+        used_sales.add(sale_row)
+
+    removed = df.loc[sorted(used_sales)]
+    logger.info(
+        "remove_cancelled_sales(%s): removed %d sale rows (%d invoices, %.2f revenue)",
+        scope,
+        len(removed),
+        removed["InvoiceNo"].nunique(),
+        float((removed["Quantity"] * removed["UnitPrice"]).sum()),
+    )
+    return df.drop(index=list(used_sales))
 
 
 def _remove_non_positive_quantity(df: pd.DataFrame) -> pd.DataFrame:
@@ -136,7 +223,7 @@ def _remove_non_sales_invoices(df: pd.DataFrame) -> pd.DataFrame:
     """Remove accounting journal entries identified by a letter-prefix InvoiceNo.
     알파벳 접두사 InvoiceNo로 식별되는 회계 분개 행을 제거한다.
 
-    WHY: Three rows have InvoiceNo starting with 'A' (A563185–A563187),
+    WHY: Three rows have an InvoiceNo starting with 'A',
     Description = 'Adjust bad debt', StockCode = 'B'. These are accounting
     write-offs, not real transactions. They survive the Quantity/UnitPrice filters
     (Quantity=1, UnitPrice=£11,062) and must be removed explicitly.
@@ -174,24 +261,33 @@ def _create_revenue(df: pd.DataFrame) -> pd.DataFrame:
 # ---------------------------------------------------------------------------
 
 
-def clean(df: pd.DataFrame) -> pd.DataFrame:
+def clean(df: pd.DataFrame, cancel_offset: str | None = "same_day") -> pd.DataFrame:
     """Apply all global cleaning rules and return a sales-ready DataFrame.
     전역 정제 규칙을 모두 적용하고 분석 준비된 DataFrame을 반환한다.
 
     Rules applied (see EDA Section 9-1):
         1. Normalise country names  (EIRE → Ireland, RSA → South Africa)
         2. Remove non-country rows  (Unspecified, European Community)
-        3. Remove Quantity <= 0     (cancellations / returns)
-        4. Remove UnitPrice <= 0    (stock adjustments / data errors)
-        5. Remove non-sales InvoiceNo prefixes (accounting entries)
-        6. Create Revenue = Quantity x UnitPrice
+        3. Remove sale rows reversed exactly by a cancellation
+           (same customer, product, opposite quantity, same price; same day by default)
+        4. Remove Quantity <= 0     (cancellations / returns)
+        5. Remove UnitPrice <= 0    (stock adjustments / data errors)
+        6. Remove non-sales InvoiceNo prefixes (accounting entries)
+        7. Create Revenue = Quantity x UnitPrice
     적용 규칙 (EDA 섹션 9-1 참조):
         1. 국가명 표준화 (EIRE → Ireland, RSA → South Africa)
         2. 비국가 행 제거 (Unspecified, European Community)
-        3. Quantity <= 0 제거 (취소/반품)
-        4. UnitPrice <= 0 제거 (재고 조정/데이터 오류)
-        5. 비판매 InvoiceNo 접두사 제거 (회계 분개)
-        6. Revenue = Quantity x UnitPrice 생성
+        3. 취소 행이 정확히 되돌린 판매 행 제거
+           (같은 고객·상품, 반대 수량, 같은 단가, 기본은 같은 날)
+        4. Quantity <= 0 제거 (취소/반품)
+        5. UnitPrice <= 0 제거 (재고 조정/데이터 오류)
+        6. 비판매 InvoiceNo 접두사 제거 (회계 분개)
+        7. Revenue = Quantity x UnitPrice 생성
+
+    cancel_offset selects rule 3: "same_day" (default), "any_day" (sensitivity
+    check), or None (skip rule 3, the behaviour before this rule was added).
+    cancel_offset은 규칙 3을 고른다: "same_day"(기본), "any_day"(민감도 확인용),
+    None(규칙 3을 건너뜀, 이 규칙을 넣기 전의 동작).
 
     CustomerID NaN rows are intentionally retained — confirmed as guest purchases
     (EDA 8-2) and contribute to Q1-Q4 revenue. Use get_customer_df() to exclude them.
@@ -209,6 +305,8 @@ def clean(df: pd.DataFrame) -> pd.DataFrame:
     logger.info("Starting cleaning pipeline — %d input rows", len(df))
     df = _normalize_country_names(df)
     df = _remove_non_country_rows(df)
+    if cancel_offset is not None:
+        df = _remove_cancelled_sales(df, scope=cancel_offset)
     df = _remove_non_positive_quantity(df)
     df = _remove_non_positive_price(df)
     df = _remove_non_sales_invoices(df)
