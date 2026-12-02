@@ -689,11 +689,13 @@ def plot_vip_seasonal(
     patterns can be compared fairly between the two groups.
     정규화(0~100)를 적용해 절대 금액 차이에 관계없이 계절성 패턴을 비교한다.
 
-    Key finding from EDA:
-        VIP customers peak in November (bulk pre-purchase).
-        Non-VIP customers peak in December (last-minute Christmas purchase).
-    EDA 주요 발견:
-        VIP는 11월 피크 (사전 대량 구매). Non-VIP는 12월 피크 (막판 크리스마스 구매).
+    Result after the same-day cancellation rule (clean.py):
+        Both VIP and Non-VIP monthly revenue are highest in November 2011.
+        The reason for the peak was not tested. (Before the rule, one large order that
+        was cancelled the same day made December 2011 the Non-VIP peak.)
+    같은 날 취소 상쇄 규칙(clean.py) 적용 후 결과:
+        VIP와 Non-VIP 모두 2011년 11월 월매출이 가장 크다. 피크의 원인은 검정하지 않았다.
+        (규칙 적용 전에는 같은 날 취소된 대형 주문 한 건 때문에 Non-VIP 피크가 2011년 12월로 보였다.)
 
     Args:
         cust_df: CustomerID-filtered DataFrame from clean.get_customer_df().
@@ -765,7 +767,8 @@ def plot_customer_segments(
 
     Quadrant definitions (median-based split):
         High Rev / High Freq  → VIP               (VIP 고객)
-        High Rev / Low Freq   → Big Spender        (고액 단발 구매자, B2B?)
+        High Rev / Low Freq   → Big Spender        (고액 단발 구매자; 고객 유형 열이 없어
+                                                    매출·빈도 중앙값으로 나눈 구간일 뿐)
         Low Rev  / High Freq  → Loyal Small Buyer  (단골 소액 구매자)
         Low Rev  / Low Freq   → Casual             (일반 고객)
 
