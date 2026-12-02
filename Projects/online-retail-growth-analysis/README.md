@@ -260,6 +260,7 @@ The same-day rule also lowers January 2011 revenue (£691,365 → £613,607), be
 - Partial cancellations (a different quantity or price) are not removed; 6,117 cancellation rows with a `CustomerID` have no exact earlier sale on any day. / 수량이나 단가가 다른 부분 취소는 지우지 않는다. `CustomerID`가 있는 취소 6,117행은 날짜와 관계없이 정확히 대응하는 이전 판매가 없다.
 - Cancellations of orders placed before the data starts (Dec 2010) cannot be paired. / 데이터 시작(2010년 12월) 이전 주문의 취소는 짝지을 수 없다.
 - The rule was added after the analysis, once the largest order turned out to be a same-day cancellation; it was not part of the original EDA plan. / 이 규칙은 분석 뒤, 가장 큰 주문이 같은 날 취소된 주문임을 확인하고 추가했다. 원래 EDA 계획에는 없었다.
+- (Segmentation) The product quadrants split at the median with `>=` (notebook cell 74), while customer VIP status uses `>` (above the median, cell 114); the thresholds differ, and changing them changes the segment sizes. / (구간 나누기) 상품 4분면은 중앙값 이상(`>=`, 셀 74), 고객 VIP는 중앙값 초과(`>`, 셀 114)로 나눠 기준이 다르며, 기준을 바꾸면 구간 크기가 달라진다.
 
 ---
 
