@@ -101,7 +101,7 @@ Based on `git log` and the `Author:` line of each file:
 - **critic** argued against my insights (`workflow/08_critique.md`).
 - **impact-modeler** turned my assumptions into scenarios, power calculations and experiment designs (`workflow/10_impact.md`, `workflow/10_impact_assumptions.json`, `pipeline/impact_model.py`).
 - **main session** started the sub-agents, checked each output and made the `[AI-PROJECT]` commits.
-- **Claude in chat** (the design and review chat, not a sub-agent) helped me draft `workflow/02_questions.md`, `05a_human_review.md`, `07_insights.md`, `09_recommendations.md` and their amendments, and this README, from my own decisions. The notes at the end of those files say so. I chose the claims and reviewed the text.
+- **Claude in chat** (the design and review chat, not a sub-agent) helped me draft `workflow/02_questions.md`, `05a_human_review.md`, `07_insights.md`, `09_recommendations.md` and their amendments, and this README, from my own decisions. A note at the end of the file ("Prepared with AI help (Claude); I reviewed and edited it.") exists only in `workflow/05a_human_review.md`; `workflow/00_brief.md` carries the same kind of note for its draft. `02_questions.md`, `07_insights.md` and `09_recommendations.md` have no such note. I chose the claims and reviewed the text.
 
 ## Where AI critique changed my view
 

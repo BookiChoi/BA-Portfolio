@@ -113,7 +113,7 @@ Listed in `workflow/09_recommendations.md` and `workflow/07_insights.md`:
 - **Decision and question:** I chose the decision (which genres a content planner should strengthen in the H2 slate) and the question (do genre shares of viewing hours alternate by half-year). I fixed the rule before the analysis: the same alternating direction in all six transitions, by at least 2 percentage points, for genres with at least 5% average share, in three checks (all titles, without the top 10 titles, new vs carried-over titles).
 - **Genre source:** I moved from TMDB to the IMDb non-commercial datasets because I did not want to create an API key. Local files pinned by checksum also made the labelling reproducible.
 - **Genre mapping:** I committed a priority-ordered mapping table (drafted by Claude, reviewed by me) before any genre share was computed.
-- **Scope:** after seeing the scope sizes (7,342 / 5,548 / 4,287 keys) and before any label or genre share existed, I raised the key cap from 3,000 to 4,500 so the 80% target could be used.
+- **Scope:** after seeing the scope sizes (7,523 / 5,683 / 4,398 keys, with the media type in the key) and before any label or genre share existed, I raised the key cap from 3,000 to 4,500 so the 80% target could be used.
 - **Shortcuts I chose, knowing the cost:** I accepted an AI first pass for the pilot match check, did not reproduce the key numbers myself, and skipped step 10 because there was no validated effect to model.
 
 ## What AI did
